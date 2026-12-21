@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบเช็คชื่อกิจกรรมกีฬาสี 2026</title>
+
+  <!-- Google Fonts: Kanit & Orbitron -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,600&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Kanit', 'sans-serif'],
+            digital: ['Orbitron', 'sans-serif'],
+          },
+          colors: {
+            animeRed: '#ff1e42',
+            animeDark: '#0b0b0f',
+            animeCard: '#16161f',
+          },
+          animation: {
+            'float': 'float 3s ease-in-out infinite',
+            'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'tail-wag': 'tailWag 2.5s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            tailWag: {
+              '0%, 100%': { transform: 'rotate(-8deg)' },
+              '50%': { transform: 'rotate(12deg)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: 'Kanit', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      transition: background-color 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    html.dark body {
+      background-color: #09090d;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.22) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(239, 68, 68, 0.16) 0%, transparent 45%),
+        linear-gradient(135deg, #09090d 0%, #14090c 50%, #09090d 100%);
+      color: #f8fafc;
+    }
+
+    html:not(.dark) body {
+      background-color: #f8fafc;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(239, 68, 68, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(220, 38, 38, 0.10) 0%, transparent 45%),
+        linear-gradient(135deg, #fff5f5 0%, #f1f5f9 50%, #ffe4e6 100%);
+      color: #0f172a;
+    }
+
+    .anime-grid-bg {
+      background-size: 40px 40px;
+      background-image: linear-gradient(to right, rgba(239, 68, 68, 0.06) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(239, 68, 68, 0.06) 1px, transparent 1px);
+    }
+
+    .glass-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    html.dark .glass-card {
+      background: rgba(24, 24, 34, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+
+    html:not(.dark) .glass-card {
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(220, 38, 38, 0.18);
+      box-shadow: 0 12px 32px -4px rgba(220, 38, 38, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .glow-btn {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .glow-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0) 70%);
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      opacity: 0;
+      transition: width 0.5s ease, height 0.5s ease, opacity 0.5s ease;
+      pointer-events: none;
+    }
+
+    .glow-btn:hover::before,
+    .glow-btn:active::before {
+      width: 260%;
+      height: 260%;
+      opacity: 0.45;
+    }
+
+    .glow-btn:hover {
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.55), 0 0 35px rgba(239, 68, 68, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .glow-btn:active {
+      transform: scale(0.97);
+      box-shadow: 0 0 32px rgba(255, 255, 255, 0.9);
+    }
+
+    .white-ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.3) 50%, transparent 75%);
+      transform: scale(0);
+      animation: whiteBurst 0.65s ease-out forwards;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    @keyframes whiteBurst {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    .fab-teardrop {
+      border-radius: 50% 50% 50% 6px;
+      transform: rotate(-45deg);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fab-teardrop:hover {
+      transform: rotate(-45deg) scale(1.1);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.8), 0 10px 25px rgba(220, 38, 38, 0.6);
+    }
+
+    .fab-teardrop > i,
+    .fab-teardrop > span {
+      transform: rotate(45deg);
+    }
+
+    .color-card:hover {
+      transform: translateY(-8px) scale(1.02);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 15, 20, 0.4);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #dc2626;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between anime-grid-bg selection:bg-red-600 selection:text-white">
+
+  <!-- ==================== HEADER / TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 glass-card border-b border-red-500/20 rounded-b-3xl mx-2 sm:mx-6 mt-1 px-4 sm:px-8 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- โลโก้ + ชื่อระบบ -->
+      <div class="flex items-center gap-3 sm:gap-4 cursor-pointer group" onclick="goHome()">
+        <div class="relative">
+          <div class="absolute -inset-1 bg-gradient-to-r from-red-600 to-rose-500 rounded-2xl blur opacity-50 group-hover:opacity-90 transition"></div>
+          <img 
+            src="https://lh3.googleusercontent.com/d/1wPx40zjpui9psSeVoNIbTsZ_B6OH8Zho" 
+            alt="โลโก้กีฬาสี 2026" 
+            class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl object-cover border-2 border-red-500 shadow-lg bg-white"
+            onerror="this.src='https://cdn-icons-png.flaticon.com/512/857/857455.png'"
+          >
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider bg-red-600 text-white rounded-full shadow">
+              SPORTS DAY 2026
+            </span>
+            <span class="text-xs font-semibold text-red-500 hidden sm:inline">
+              <i class="fa-solid fa-fire-flame-curved"></i> ANIME EDITION
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-red-500 via-rose-500 to-amber-500 bg-clip-text text-transparent">
+            ระบบเช็คชื่อกิจกรรมกีฬาสี 2026
+          </h1>
+        </div>
+      </div>
+
+      <!-- นาฬิกา Real-time ขนาดใหญ่ พร้อมแมวนอนอยู่บนนาฬิกา + วันที่ไทย -->
+      <div class="order-3 lg:order-2 w-full lg:w-auto flex flex-col items-center justify-center pt-2 lg:pt-0">
+        <div class="relative inline-flex flex-col items-center">
+          <div class="w-24 h-8 -mb-2 z-10 pointer-events-none select-none flex justify-center items-end" title="เหมียวน้อยเฝ้าเวลา">
+            <svg viewBox="0 0 120 42" class="w-24 h-9 drop-shadow-md">
+              <path d="M 92 32 Q 112 24 108 12" fill="none" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round" class="origin-bottom-left animate-tail-wag"/>
+              <ellipse cx="62" cy="30" rx="32" ry="11" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+              <ellipse cx="70" cy="26" rx="8" ry="5" fill="#1e293b"/>
+              <ellipse cx="52" cy="24" rx="5" ry="3" fill="#ef4444"/>
+              <circle cx="34" cy="26" r="12" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+              <polygon points="24,18 22,6 32,14" fill="#ffffff" stroke="#ef4444" stroke-width="2"/>
+              <polygon points="25,16 24,9 30,14" fill="#fca5a5"/>
+              <polygon points="38,14 46,6 45,18" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+              <path d="M 27 26 Q 30 29 33 26" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+              <path d="M 36 26 Q 39 29 42 26" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="34.5" cy="29" r="1.5" fill="#f43f5e"/>
+              <ellipse cx="26" cy="29" rx="2.2" ry="1.2" fill="#fda4af"/>
+              <ellipse cx="42" cy="29" rx="2.2" ry="1.2" fill="#fda4af"/>
+              <text x="10" y="14" fill="#ef4444" font-size="9" font-weight="bold" class="animate-pulse">z</text>
+              <text x="4" y="8" fill="#f87171" font-size="11" font-weight="bold" class="animate-pulse">Z</text>
+            </svg>
+          </div>
+
+          <div class="glass-card px-5 py-1.5 rounded-2xl border border-red-500/40 shadow-inner flex flex-col items-center">
+            <div id="realtimeClock" class="font-digital text-2xl sm:text-3xl font-black tracking-widest text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]">
+              00:00:00
+            </div>
+            <div id="thaiDateDisplay" class="text-xs sm:text-sm font-medium opacity-90">
+              กำลังโหลดวันที่...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- กลุ่มปุ่มด้านขวาบน -->
+      <div class="order-2 lg:order-3 flex items-center gap-2 sm:gap-3">
+        
+        <div id="dbStatusBadge" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full glass-card border border-emerald-500/40 text-xs sm:text-sm font-bold shadow-sm" title="สถานะการเชื่อมต่อฐานข้อมูล Google Sheet">
+          <i id="dbHeartIcon" class="fa-solid fa-heart text-emerald-400 animate-pulse text-sm"></i>
+          <span id="dbStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="dbStatusText" class="text-emerald-400">ออนไลน์</span>
+        </div>
+
+        <button 
+          onclick="toggleTheme(event)" 
+          id="themeToggleBtn"
+          class="glow-btn flex items-center gap-1.5 px-3 py-2 rounded-2xl glass-card border border-red-500/30 hover:border-white text-sm font-bold"
+          title="สลับโหมด มืด / สว่าง"
+        >
+          <span id="smilingCatIcon" class="text-lg leading-none">😸</span>
+          <span id="themeLabel" class="hidden md:inline text-xs">โหมดมืด</span>
+        </button>
+
+        <button 
+          onclick="openAdminModal(event)" 
+          class="glow-btn flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-gradient-to-r from-red-600 to-rose-700 text-white font-bold text-xs sm:text-sm shadow-lg border border-red-400/50"
+          title="เข้าสู่ระบบสำหรับผู้ดูแลระบบ (Admin)"
+        >
+          <div class="w-7 h-7 rounded-full bg-white/95 p-0.5 flex items-center justify-center overflow-hidden shadow">
+            <svg viewBox="0 0 64 64" class="w-full h-full">
+              <path d="M12 36 C12 16, 52 16, 52 36 L56 58 L8 58 Z" fill="#dc2626"/>
+              <path d="M16 36 C16 20, 48 20, 48 36 L50 58 L14 58 Z" fill="#991b1b"/>
+              <ellipse cx="32" cy="34" rx="13" ry="14" fill="#fde6d8"/>
+              <path d="M19 32 C19 20, 45 20, 45 32 C45 43, 39 48, 32 48 C25 48, 19 43, 19 32 Z" fill="none" stroke="#fecdd3" stroke-width="2.5"/>
+              <circle cx="27" cy="33" r="2.2" fill="#1e293b"/>
+              <circle cx="37" cy="33" r="2.2" fill="#1e293b"/>
+              <circle cx="27.7" cy="32.2" r="0.8" fill="#ffffff"/>
+              <circle cx="37.7" cy="32.2" r="0.8" fill="#ffffff"/>
+              <ellipse cx="24" cy="37" rx="2.5" ry="1.3" fill="#fda4af"/>
+              <ellipse cx="40" cy="37" rx="2.5" ry="1.3" fill="#fda4af"/>
+              <path d="M29 39 Q32 42 35 39" fill="none" stroke="#be123c" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span id="adminBtnText">Admin</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- หน้าจอที่ 1 : เลือกการ์ดสีทั้ง 4 สี -->
+    <section id="colorSelectionView" class="space-y-8">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-card border border-red-500/30 text-red-500 text-sm font-bold mb-1">
+          <i class="fa-solid fa-bolt"></i> เลือกสังกัดสีของคุณเพื่อลงทะเบียนเช็คชื่อ
+        </div>
+        <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+          เลือกทีมสีประจำตัว <span class="text-red-500">2026</span>
+        </h2>
+        <p class="text-sm sm:text-base opacity-75">
+          คลิกที่การ์ดสีด้านล่างเพื่อเข้าสู่แบบฟอร์มลงทะเบียนเข้าร่วมกิจกรรมกีฬาสี
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
+        
+        <div 
+          onclick="selectColorTeam('สีแดง อิอิ', '#ef4444', event)"
+          class="color-card glow-btn glass-card rounded-3xl p-6 cursor-pointer border-2 border-red-500/40 hover:border-red-400 group relative overflow-hidden"
+        >
+          <div class="absolute -right-6 -top-6 w-28 h-28 bg-red-600/30 rounded-full blur-2xl group-hover:bg-red-500/50 transition"></div>
+          <div class="flex flex-col items-center text-center space-y-4 relative z-10">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-red-500 to-rose-700 flex items-center justify-center text-white text-4xl shadow-lg shadow-red-600/40 group-hover:rotate-6 transition">
+              <i class="fa-solid fa-fire"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-red-400">TEAM 01</span>
+              <h3 class="text-2xl font-extrabold mt-1 text-red-500 group-hover:text-white transition">สีแดง อิอิ</h3>
+            </div>
+            <p class="text-xs opacity-75">พลังเพลิงแห่งชัยชนะ ร้อนแรงดั่งเปลวไฟ!</p>
+            <div class="w-full pt-2">
+              <span class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-red-600/80 group-hover:bg-red-500 text-white font-bold text-sm transition">
+                <span>เลือกสีแดง อิอิ</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div 
+          onclick="selectColorTeam('สีเหลือง อิอิ', '#eab308', event)"
+          class="color-card glow-btn glass-card rounded-3xl p-6 cursor-pointer border-2 border-yellow-500/40 hover:border-yellow-400 group relative overflow-hidden"
+        >
+          <div class="absolute -right-6 -top-6 w-28 h-28 bg-yellow-500/30 rounded-full blur-2xl group-hover:bg-yellow-400/50 transition"></div>
+          <div class="flex flex-col items-center text-center space-y-4 relative z-10">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-yellow-400 to-amber-600 flex items-center justify-center text-white text-4xl shadow-lg shadow-yellow-500/40 group-hover:rotate-6 transition">
+              <i class="fa-solid fa-bolt-lightning"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-yellow-400">TEAM 02</span>
+              <h3 class="text-2xl font-extrabold mt-1 text-yellow-400 group-hover:text-white transition">สีเหลือง อิอิ</h3>
+            </div>
+            <p class="text-xs opacity-75">สายฟ้าฟาดความเร็วเหนือแสง แกร่งเกินต้าน!</p>
+            <div class="w-full pt-2">
+              <span class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-yellow-500/80 group-hover:bg-yellow-400 text-slate-950 font-bold text-sm transition">
+                <span>เลือกสีเหลือง อิอิ</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div 
+          onclick="selectColorTeam('สีเขียว อิอิ', '#22c55e', event)"
+          class="color-card glow-btn glass-card rounded-3xl p-6 cursor-pointer border-2 border-emerald-500/40 hover:border-emerald-400 group relative overflow-hidden"
+        >
+          <div class="absolute -right-6 -top-6 w-28 h-28 bg-emerald-500/30 rounded-full blur-2xl group-hover:bg-emerald-400/50 transition"></div>
+          <div class="flex flex-col items-center text-center space-y-4 relative z-10">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-emerald-400 to-green-700 flex items-center justify-center text-white text-4xl shadow-lg shadow-emerald-500/40 group-hover:rotate-6 transition">
+              <i class="fa-solid fa-dragon"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">TEAM 03</span>
+              <h3 class="text-2xl font-extrabold mt-1 text-emerald-400 group-hover:text-white transition">สีเขียว อิอิ</h3>
+            </div>
+            <p class="text-xs opacity-75">มังกรพายุคำราม ความสามัคคีคือหัวใจ!</p>
+            <div class="w-full pt-2">
+              <span class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-emerald-600/80 group-hover:bg-emerald-500 text-white font-bold text-sm transition">
+                <span>เลือกสีเขียว อิอิ</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div 
+          onclick="selectColorTeam('สีฟ้า อิอิ', '#0ea5e9', event)"
+          class="color-card glow-btn glass-card rounded-3xl p-6 cursor-pointer border-2 border-sky-500/40 hover:border-sky-400 group relative overflow-hidden"
+        >
+          <div class="absolute -right-6 -top-6 w-28 h-28 bg-sky-500/30 rounded-full blur-2xl group-hover:bg-sky-400/50 transition"></div>
+          <div class="flex flex-col items-center text-center space-y-4 relative z-10">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center text-white text-4xl shadow-lg shadow-sky-500/40 group-hover:rotate-6 transition">
+              <i class="fa-solid fa-water"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-sky-400">TEAM 04</span>
+              <h3 class="text-2xl font-extrabold mt-1 text-sky-400 group-hover:text-white transition">สีฟ้า อิอิ</h3>
+            </div>
+            <p class="text-xs opacity-75">คลื่นยักษ์สึนามิ ซัดทุกอุปสรรคสู่เส้นชัย!</p>
+            <div class="w-full pt-2">
+              <span class="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-2xl bg-sky-600/80 group-hover:bg-sky-500 text-white font-bold text-sm transition">
+                <span>เลือกสีฟ้า อิอิ</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- หน้าจอที่ 2 : แบบฟอร์มลงทะเบียนเข้าสี -->
+    <section id="registrationFormView" class="hidden max-w-3xl mx-auto">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 border-2 border-red-500/30 shadow-2xl">
+        
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-red-500/20">
+          <button 
+            type="button" 
+            onclick="goHome(event)" 
+            class="glow-btn inline-flex items-center gap-2 px-4 py-2 rounded-2xl glass-card border border-red-500/30 text-sm font-bold hover:bg-red-600 hover:text-white"
+          >
+            <i class="fa-solid fa-chevron-left"></i> เปลี่ยนสี
+          </button>
+
+          <div class="flex items-center gap-3">
+            <span class="text-sm opacity-80 font-medium">สังกัดที่เลือก:</span>
+            <span id="selectedColorBadge" class="px-5 py-1.5 rounded-full font-extrabold text-white text-base shadow-lg">
+              สีแดง อิอิ
+            </span>
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <h2 class="text-2xl sm:text-3xl font-extrabold flex items-center gap-3">
+            <i class="fa-solid fa-id-card-clip text-red-500"></i>
+            แบบฟอร์มลงทะเบียนเข้าสี
+          </h2>
+          <p class="text-sm opacity-75 mt-1">กรุณากรอกข้อมูลให้ครบถ้วนและถูกต้องเพื่อเช็คชื่อเข้าร่วมกิจกรรม</p>
+        </div>
+
+        <form id="attendanceForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+          <input type="hidden" id="colorTeamInput" name="colorTeam">
+
+          <div>
+            <label class="block text-sm font-bold mb-1.5">
+              <i class="fa-solid fa-hashtag text-red-500 mr-1"></i> รหัสนักศึกษา <span class="text-red-500">*</span>
+              <span class="text-xs font-normal opacity-75">(ตัวเลข 11 หลักเท่านั้น)</span>
+            </label>
+            <div class="relative">
+              <input 
+                type="text" 
+                id="studentId" 
+                maxlength="11" 
+                inputmode="numeric"
+                placeholder="กรอกรหัสนักศึกษา 11 หลัก เช่น 67209010001"
+                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 11); updateIdCounter();"
+                required
+                class="w-full px-4 py-3 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none text-base font-semibold tracking-wider"
+              >
+              <span id="idCounter" class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-400">
+                0 / 11
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-3">
+              <label class="block text-sm font-bold mb-1.5">
+                คำนำหน้าชื่อ <span class="text-red-500">*</span>
+              </label>
+              <select 
+                id="prefix" 
+                required
+                class="w-full px-4 py-3 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none font-semibold bg-transparent"
+              >
+                <option value="" class="text-slate-900">-- เลือก --</option>
+                <option value="นาย" class="text-slate-900">นาย</option>
+                <option value="นางสาว" class="text-slate-900">นางสาว</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-4">
+              <label class="block text-sm font-bold mb-1.5">
+                ชื่อ <span class="text-red-500">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="firstName" 
+                placeholder="กรอกชื่อจริง"
+                required
+                class="w-full px-4 py-3 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none font-semibold"
+              >
+            </div>
+
+            <div class="sm:col-span-5">
+              <label class="block text-sm font-bold mb-1.5">
+                นามสกุล <span class="text-red-500">*</span>
+              </label>
+              <input 
+                type="text" 
+                id="lastName" 
+                placeholder="กรอกนามสกุล"
+                required
+                class="w-full px-4 py-3 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none font-semibold"
+              >
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold mb-1.5">
+              <i class="fa-solid fa-graduation-cap text-red-500 mr-1"></i> ระดับชั้น <span class="text-red-500">*</span>
+            </label>
+            <div class="grid grid-cols-2 gap-4">
+              <label class="glow-btn cursor-pointer">
+                <input type="radio" name="level" value="ปวช." class="peer sr-only" onchange="handleLevelChange('ปวช.')" required>
+                <div class="p-3.5 rounded-2xl glass-card border-2 border-red-500/25 peer-checked:border-red-500 peer-checked:bg-red-600 peer-checked:text-white text-center font-extrabold text-base transition">
+                  <i class="fa-solid fa-user-graduate mr-1"></i> ระดับชั้น ปวช.
+                </div>
+              </label>
+              <label class="glow-btn cursor-pointer">
+                <input type="radio" name="level" value="ปวส." class="peer sr-only" onchange="handleLevelChange('ปวส.')" required>
+                <div class="p-3.5 rounded-2xl glass-card border-2 border-red-500/25 peer-checked:border-red-500 peer-checked:bg-red-600 peer-checked:text-white text-center font-extrabold text-base transition">
+                  <i class="fa-solid fa-user-tie mr-1"></i> ระดับชั้น ปวส.
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-bold mb-1.5">
+              <i class="fa-solid fa-layer-group text-red-500 mr-1"></i> ระบุสาขาวิชา <span class="text-red-500">*</span>
+            </label>
+            <select 
+              id="department" 
+              required
+              disabled
+              class="w-full px-4 py-3 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none font-semibold disabled:opacity-50"
+            >
+              <option value="" class="text-slate-900">-- กรุณาเลือกระดับชั้นก่อน --</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold mb-1.5">
+                <i class="fa-solid fa-calendar-check text-red-500 mr-1"></i> ระบุชั้นปี <span class="text-red-500">*</span>
+              </label>
+              <select 
+                id="yearLevel" 
+                required
+                disabled
+                class="w-full px-4 py-3 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none font-semibold disabled:opacity-50"
+              >
+                <option value="" class="text-slate-900">-- เลือกระดับชั้นก่อน --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-bold mb-1.5">
+                <i class="fa-solid fa-door-open text-red-500 mr-1"></i> ระบุห้อง <span class="text-red-500">*</span>
+              </label>
+              <select 
+                id="roomNumber" 
+                required
+                class="w-full px-4 py-3 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none font-semibold"
+              >
+                <option value="" class="text-slate-900">-- เลือกห้อง (1 - 5) --</option>
+                <option value="1" class="text-slate-900">ห้อง 1</option>
+                <option value="2" class="text-slate-900">ห้อง 2</option>
+                <option value="3" class="text-slate-900">ห้อง 3</option>
+                <option value="4" class="text-slate-900">ห้อง 4</option>
+                <option value="5" class="text-slate-900">ห้อง 5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-4 flex flex-col sm:flex-row gap-3">
+            <button 
+              type="submit" 
+              id="submitBtn"
+              class="glow-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-r from-red-600 via-rose-600 to-red-700 text-white font-extrabold text-lg shadow-xl shadow-red-600/30 flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-paper-plane"></i> ยืนยันลงทะเบียนเช็คชื่อ
+            </button>
+            <button 
+              type="button" 
+              onclick="resetFormFields(event)"
+              class="glow-btn py-4 px-6 rounded-2xl glass-card border border-red-500/30 font-bold text-sm hover:bg-white/10"
+            >
+              <i class="fa-solid fa-rotate-left mr-1"></i> ล้างข้อมูล
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- หน้าจอที่ 3 : ADMIN DASHBOARD -->
+    <section id="adminDashboardView" class="hidden space-y-8">
+      
+      <div class="glass-card rounded-3xl p-6 border border-red-500/30 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-600 to-rose-800 flex items-center justify-center text-white text-2xl shadow-lg">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-xs font-bold">ADMIN CONTROL PANEL</span>
+              <span id="adminSheetConnBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full glass-card border border-emerald-500/40 text-xs font-bold">
+                <span id="adminSheetDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span id="adminSheetStatusText">Google Sheet: ออนไลน์</span>
+              </span>
+              <a id="openSheetLink" href="#" target="_blank" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-600/20 text-sky-400 text-xs font-bold hover:bg-sky-600/30">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดชีต
+              </a>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold mt-1">แดชบอร์ดสรุปข้อมูลและเช็คชื่อ</h2>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button 
+            onclick="loadAdminData(true, event)" 
+            class="glow-btn px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center gap-2 shadow"
+          >
+            <i class="fa-solid fa-arrows-rotate"></i> รีเฟรชข้อมูล
+          </button>
+          <button 
+            onclick="logoutAdmin(event)" 
+            class="glow-btn px-4 py-2.5 rounded-2xl bg-slate-800 hover:bg-red-600 text-white font-bold text-sm flex items-center gap-2 border border-red-500/30 shadow"
+          >
+            <i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ Admin
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div class="glass-card rounded-3xl p-5 border-l-4 border-red-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold opacity-75">ลงทะเบียนทั้งหมด</span>
+            <i class="fa-solid fa-users text-red-500 text-xl"></i>
+          </div>
+          <div id="statTotal" class="text-3xl sm:text-4xl font-extrabold mt-2">0</div>
+          <div class="text-xs opacity-60 mt-1">คน (จากฐานข้อมูล Google Sheet)</div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 border-l-4 border-emerald-500">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-emerald-400">สถานะ : มา</span>
+            <i class="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+          </div>
+          <div id="statPresent" class="text-3xl sm:text-4xl font-extrabold text-emerald-400 mt-2">0</div>
+          <div class="text-xs opacity-60 mt-1">เข้าร่วมกิจกรรมเรียบร้อย</div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 border-l-4 border-rose-600">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-rose-500">สถานะ : ไม่มา</span>
+            <i class="fa-solid fa-circle-xmark text-rose-500 text-xl"></i>
+          </div>
+          <div id="statAbsent" class="text-3xl sm:text-4xl font-extrabold text-rose-500 mt-2">0</div>
+          <div class="text-xs opacity-60 mt-1">ขาดเข้าร่วมกิจกรรม</div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 border-l-4 border-amber-400">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-amber-400">อัตราการเข้าร่วม</span>
+            <i class="fa-solid fa-trophy text-amber-400 text-xl"></i>
+          </div>
+          <div id="statPercent" class="text-3xl sm:text-4xl font-extrabold text-amber-400 mt-2">0%</div>
+          <div class="text-xs opacity-60 mt-1">คิดเป็นร้อยละของผู้ลงทะเบียน</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-3xl p-6 border border-red-500/20">
+          <h3 class="text-base font-extrabold mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-palette text-red-500"></i> สรุปจำนวนแยกตามทีมสี
+          </h3>
+          <div class="h-64 relative">
+            <canvas id="colorChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 border border-red-500/20">
+          <h3 class="text-base font-extrabold mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-user-check text-emerald-400"></i> สรุปสถานะ มา / ไม่มา
+          </h3>
+          <div class="h-64 relative">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 border border-red-500/20">
+          <h3 class="text-base font-extrabold mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-chart-bar text-amber-400"></i> สรุปแยกตามสาขาวิชา
+          </h3>
+          <div class="h-64 relative">
+            <canvas id="deptChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-6 border border-red-500/30 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-filter text-red-500"></i> ตัวกรองและค้นหารายชื่อนักศึกษา
+          </h3>
+          <button 
+            onclick="resetFilters(event)" 
+            class="text-xs font-bold text-red-400 hover:text-red-300 underline"
+          >
+            ล้างตัวกรองทั้งหมด
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="lg:col-span-2 relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-red-400 text-sm"></i>
+            <input 
+              type="text" 
+              id="filterSearch" 
+              oninput="applyAdminFilters()"
+              placeholder="ค้นหารหัสนักศึกษา, ชื่อ, นามสกุล, สี..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none text-sm"
+            >
+          </div>
+
+          <div>
+            <select 
+              id="filterDept" 
+              onchange="applyAdminFilters()"
+              class="w-full px-3 py-2.5 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none text-sm font-medium"
+            >
+              <option value="" class="text-slate-900">ทุกสาขาวิชา</option>
+            </select>
+          </div>
+
+          <div>
+            <select 
+              id="filterYear" 
+              onchange="applyAdminFilters()"
+              class="w-full px-3 py-2.5 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none text-sm font-medium"
+            >
+              <option value="" class="text-slate-900">ทุกชั้นปี (1-3)</option>
+              <option value="1" class="text-slate-900">ชั้นปีที่ 1</option>
+              <option value="2" class="text-slate-900">ชั้นปีที่ 2</option>
+              <option value="3" class="text-slate-900">ชั้นปีที่ 3</option>
+            </select>
+          </div>
+
+          <div>
+            <select 
+              id="filterRoom" 
+              onchange="applyAdminFilters()"
+              class="w-full px-3 py-2.5 rounded-2xl glass-card border border-red-500/30 focus:border-red-500 focus:outline-none text-sm font-medium"
+            >
+              <option value="" class="text-slate-900">ทุกห้อง (1-5)</option>
+              <option value="1" class="text-slate-900">ห้อง 1</option>
+              <option value="2" class="text-slate-900">ห้อง 2</option>
+              <option value="3" class="text-slate-900">ห้อง 3</option>
+              <option value="4" class="text-slate-900">ห้อง 4</option>
+              <option value="5" class="text-slate-900">ห้อง 5</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card rounded-3xl overflow-hidden border border-red-500/30 shadow-2xl">
+        <div class="p-5 border-b border-red-500/20 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-table-list text-red-500"></i> รายชื่อนักศึกษาที่ลงทะเบียน
+          </h3>
+          <span id="filteredCountBadge" class="px-3 py-1 rounded-full bg-red-600/20 text-red-400 text-xs font-bold">
+            แสดง 0 รายการ
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-red-600/90 text-white text-xs sm:text-sm uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-bold">รหัสนักเรียน</th>
+                <th class="py-3.5 px-4 font-bold">คำนำหน้าชื่อ</th>
+                <th class="py-3.5 px-4 font-bold">ชื่อ</th>
+                <th class="py-3.5 px-4 font-bold">นามสกุล</th>
+                <th class="py-3.5 px-4 font-bold">สาขาวิชา (ชั้นปี/ห้อง)</th>
+                <th class="py-3.5 px-4 font-bold">สี</th>
+                <th class="py-3.5 px-4 font-bold text-center">สถานะให้เช็ค (มา / ไม่มา)</th>
+                <th class="py-3.5 px-4 font-bold">วันเดือนปี เวลาที่บันทึก</th>
+                <th class="py-3.5 px-4 font-bold text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody" class="divide-y divide-red-500/15 text-xs sm:text-sm">
+              <tr>
+                <td colspan="9" class="py-10 text-center opacity-70">
+                  <i class="fa-solid fa-spinner fa-spin text-2xl text-red-500 mb-2"></i>
+                  <p>กำลังโหลดข้อมูลจาก Google Sheet...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ==================== ปุ่มลอยรูปทรงหยดน้ำ (FAB) ==================== -->
+  <div class="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
+    <div id="fabMenu" class="hidden flex-col gap-2.5 mb-1 items-end">
+      <button 
+        onclick="goHome(event); toggleFabMenu();" 
+        class="glow-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-card border border-red-500/40 text-xs sm:text-sm font-bold shadow-xl"
+      >
+        <span>หน้าเลือกสี (Home)</span>
+        <i class="fa-solid fa-house text-red-500"></i>
+      </button>
+      <button 
+        onclick="checkDbStatus(true); toggleFabMenu();" 
+        class="glow-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-card border border-emerald-500/40 text-xs sm:text-sm font-bold shadow-xl"
+      >
+        <span>ทดสอบเชื่อมต่อ Google Sheet</span>
+        <i class="fa-solid fa-database text-emerald-400"></i>
+      </button>
+      <button 
+        onclick="scrollToTop(); toggleFabMenu();" 
+        class="glow-btn flex items-center gap-2 px-4 py-2.5 rounded-2xl glass-card border border-amber-500/40 text-xs sm:text-sm font-bold shadow-xl"
+      >
+        <span>เลื่อนขึ้นด้านบนสุด</span>
+        <i class="fa-solid fa-arrow-up text-amber-400"></i>
+      </button>
+    </div>
+
+    <button 
+      onclick="toggleFabMenu(event)" 
+      class="fab-teardrop w-14 h-14 bg-gradient-to-tr from-red-600 via-rose-600 to-amber-500 text-white shadow-2xl shadow-red-600/50 flex items-center justify-center border-2 border-white/60 cursor-pointer"
+      title="เมนูลัดอำนวยความสะดวก"
+    >
+      <i id="fabIcon" class="fa-solid fa-wand-magic-sparkles text-xl"></i>
+    </button>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="glass-card border-t border-red-500/20 rounded-t-3xl mx-2 sm:mx-6 mt-8 py-4 px-4 text-center">
+    <p class="text-xs sm:text-sm font-bold tracking-wide opacity-90">
+      © 2026 ระบบเช็คชื่อกิจกรรมกีฬาสี  ผู้จัดทำ มาราตี คาวิจิตร์ สทท1/3 เลขที่ 18 | Com&IT NEWs 
+    </p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzKSTLssqduFuVN1QoXLfAZsAXQ4aYRkFvK9r4KGp16NZ6iM7II0vlIpNLkurZ5SRTkOw/exec';
+
+    const DEPT_PVCH = [
+      'การบัญชี',
+      'การตลาด',
+      'ธุรกิจค้าปลีก',
+      'การจัดการสำนักงานดิจิทัล',
+      'คหกรรมศาสตร์',
+      'การโรงแรม',
+      'โลจิสติกส์',
+      'อาหารและโภชนาการ',
+      'วิจิตรศิลป์',
+      'การออกแบบ',
+      'การถ่ายภาพและมัลติมีเดีย',
+      'ดิจิทัลกราฟิก',
+      'แฟชั่นและสิ่งทอ',
+      'เทคโนโลยีสารสนเทศ',
+      'เทคโนโลยีธุรกิจดิจิทัล'
+    ];
+
+    const DEPT_PVS = [
+      'การบัญชี',
+      'การตลาด',
+      'การจัดการธุรกิจค้าปลีก',
+      'การจัดการสำนักงานดิจิทัล',
+      'การบริหารงานคหกรรมศาสตร์',
+      'การโรงแรม',
+      'การจัดการโลจิสติกส์และซัพพลายเชน',
+      'อาหารและโภชนาการ',
+      'วิจิตรศิลป์',
+      'การออกแบบ',
+      'การถ่ายภาพและมัลติมีเดีย',
+      'ดิจิทัลกราฟิก',
+      'เทคโนโลยีแฟชั่นและสิ่งทอ',
+      'เทคโนโลยีธุรกิจดิจิทัล'
+    ];
+
+    let allRecords = [];
+    let isAdminLoggedIn = false;
+    let charts = { color: null, status: null, dept: null };
+
+    const isGasEnvironment = (typeof google !== 'undefined' && google.script && google.script.run);
+
+    function updateClock() {
+      const now = new Date();
+      const thaiDays = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+      const thaiMonths = [
+        'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+        'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+      ];
+
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+
+      document.getElementById('realtimeClock').textContent = `${hours}:${minutes}:${seconds}`;
+
+      const dayName = thaiDays[now.getDay()];
+      const dateNum = now.getDate();
+      const monthName = thaiMonths[now.getMonth()];
+      const buddhistYear = now.getFullYear() + 543;
+
+      document.getElementById('thaiDateDisplay').textContent = `${dayName}ที่ ${dateNum} ${monthName} ${buddhistYear}`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    document.addEventListener('click', function (e) {
+      const target = e.target.closest('button, .glow-btn, .color-card');
+      if (!target) return;
+
+      const rect = target.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      ripple.className = 'white-ripple';
+      target.appendChild(ripple);
+
+      setTimeout(() => ripple.remove(), 650);
+    });
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      const catIcon = document.getElementById('smilingCatIcon');
+      const themeLabel = document.getElementById('themeLabel');
+
+      if (isDark) {
+        catIcon.textContent = '😸';
+        themeLabel.textContent = 'โหมดมืด';
+      } else {
+        catIcon.textContent = '😺';
+        themeLabel.textContent = 'โหมดสว่าง';
+      }
+
+      if (isAdminLoggedIn && allRecords.length > 0) {
+        renderCharts(allRecords);
+      }
+    }
+
+    function toggleFabMenu() {
+      const menu = document.getElementById('fabMenu');
+      const icon = document.getElementById('fabIcon');
+      menu.classList.toggle('hidden');
+      menu.classList.toggle('flex');
+      icon.classList.toggle('fa-wand-magic-sparkles');
+      icon.classList.toggle('fa-xmark');
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      document.getElementById('colorSelectionView').classList.remove('hidden');
+      document.getElementById('registrationFormView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.add('hidden');
+      scrollToTop();
+    }
+
+    function setConnectionUI(state, sheetUrl = '') {
+      const heartIcon = document.getElementById('dbHeartIcon');
+      const statusDot = document.getElementById('dbStatusDot');
+      const statusText = document.getElementById('dbStatusText');
+      const adminDot = document.getElementById('adminSheetDot');
+      const adminText = document.getElementById('adminSheetStatusText');
+      const sheetLink = document.getElementById('openSheetLink');
+
+      if (sheetUrl && sheetLink) {
+        sheetLink.href = sheetUrl;
+        sheetLink.classList.remove('hidden');
+      }
+
+      if (state === 'loading') {
+        heartIcon.className = 'fa-solid fa-heart text-yellow-400 animate-bounce text-sm';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping';
+        statusText.className = 'text-yellow-400';
+        statusText.textContent = 'กำลังโหลด...';
+
+        if (adminDot) {
+          adminDot.className = 'w-2.5 h-2.5 rounded-full bg-yellow-400 animate-ping';
+          adminText.textContent = 'Google Sheet: กำลังโหลด...';
+        }
+      } else if (state === 'online') {
+        heartIcon.className = 'fa-solid fa-heart text-emerald-400 animate-pulse text-sm';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        statusText.className = 'text-emerald-400';
+        statusText.textContent = 'ออนไลน์';
+
+        if (adminDot) {
+          adminDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+          adminText.textContent = 'Google Sheet: ออนไลน์';
+        }
+      } else {
+        heartIcon.className = 'fa-solid fa-heart-crack text-red-500 text-sm';
+        statusDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+        statusText.className = 'text-red-500';
+        statusText.textContent = 'ออฟไลน์';
+
+        if (adminDot) {
+          adminDot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+          adminText.textContent = 'Google Sheet: ออฟไลน์';
+        }
+      }
+    }
+
+    function checkDbStatus(showAlert = false) {
+      setConnectionUI('loading');
+      if (isGasEnvironment) {
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.status === 'online') {
+              setConnectionUI('online', res.spreadsheetUrl);
+              if (showAlert) {
+                const note = res.usedTargetId
+                  ? ''
+                  : '<br><span class="text-xs text-amber-600">หมายเหตุ: กำลังใช้งานชีตที่เชื่อมต่ออัตโนมัติ (ตรวจสอบ SHEET_ID หากต้องการใช้ชีตเดิม)</span>';
+                Swal.fire({
+                  icon: 'success',
+                  title: 'เชื่อมต่อฐานข้อมูลสำเร็จ!',
+                  html: `ชีต "${res.sheetName}" พร้อมใช้งาน (ข้อมูลทั้งหมด ${res.totalRows} รายการ)${note}`,
+                  confirmButtonColor: '#dc2626'
+                });
+              }
+            } else {
+              setConnectionUI('offline');
+            }
+          })
+          .withFailureHandler(() => setConnectionUI('offline'))
+          .checkConnection();
+      } else {
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'ping' })
+        })
+          .then(r => r.json())
+          .then(res => {
+            setConnectionUI(res.status === 'online' ? 'online' : 'offline', res.spreadsheetUrl);
+            if (showAlert && res.status === 'online') {
+              Swal.fire({ icon: 'success', title: 'เชื่อมต่อ Google Sheet สำเร็จ!', confirmButtonColor: '#dc2626' });
+            }
+          })
+          .catch(() => setConnectionUI('offline'));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      checkDbStatus(false);
+    });
+
+    function selectColorTeam(colorName, hexColor) {
+      document.getElementById('colorTeamInput').value = colorName;
+      const badge = document.getElementById('selectedColorBadge');
+      badge.textContent = colorName;
+      badge.style.backgroundColor = hexColor;
+      badge.style.color = (colorName === 'สีเหลือง อิอิ') ? '#0f172a' : '#ffffff';
+
+      document.getElementById('colorSelectionView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.add('hidden');
+      document.getElementById('registrationFormView').classList.remove('hidden');
+      scrollToTop();
+    }
+
+    function updateIdCounter() {
+      const val = document.getElementById('studentId').value;
+      const counter = document.getElementById('idCounter');
+      counter.textContent = `${val.length} / 11`;
+      if (val.length === 11) {
+        counter.className = 'absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400';
+      } else {
+        counter.className = 'absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold px-2.5 py-1 rounded-full bg-red-500/20 text-red-400';
+      }
+    }
+
+    function handleLevelChange(level) {
+      const deptSelect = document.getElementById('department');
+      const yearSelect = document.getElementById('yearLevel');
+
+      deptSelect.disabled = false;
+      yearSelect.disabled = false;
+
+      const deptList = (level === 'ปวช.') ? DEPT_PVCH : DEPT_PVS;
+      deptSelect.innerHTML = '<option value="" class="text-slate-900">-- เลือกสาขาวิชา --</option>';
+      deptList.forEach((dept, idx) => {
+        const opt = document.createElement('option');
+        opt.value = dept;
+        opt.textContent = `${idx + 1}. ${dept}`;
+        opt.className = 'text-slate-900';
+        deptSelect.appendChild(opt);
+      });
+
+      yearSelect.innerHTML = '<option value="" class="text-slate-900">-- เลือกชั้นปี --</option>';
+      const maxYear = (level === 'ปวช.') ? 3 : 2;
+      for (let y = 1; y <= maxYear; y++) {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = `ชั้นปีที่ ${y}`;
+        opt.className = 'text-slate-900';
+        yearSelect.appendChild(opt);
+      }
+    }
+
+    function resetFormFields() {
+      document.getElementById('attendanceForm').reset();
+      updateIdCounter();
+      const deptSelect = document.getElementById('department');
+      const yearSelect = document.getElementById('yearLevel');
+      deptSelect.disabled = true;
+      yearSelect.disabled = true;
+      deptSelect.innerHTML = '<option value="" class="text-slate-900">-- กรุณาเลือกระดับชั้นก่อน --</option>';
+      yearSelect.innerHTML = '<option value="" class="text-slate-900">-- เลือกระดับชั้นก่อน --</option>';
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const studentId = document.getElementById('studentId').value.trim();
+      if (!/^\d{11}$/.test(studentId)) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'รหัสนักศึกษาไม่ถูกต้อง!',
+          text: 'กรุณากรอกรหัสนักศึกษาเป็นตัวเลข 11 หลักเท่านั้น',
+          confirmButtonColor: '#dc2626'
+        });
+        return;
+      }
+
+      const levelRadio = document.querySelector('input[name="level"]:checked');
+      if (!levelRadio) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'กรุณาเลือกระดับชั้น',
+          text: 'โปรดเลือกระดับชั้น ปวช. หรือ ปวส.',
+          confirmButtonColor: '#dc2626'
+        });
+        return;
+      }
+
+      const formData = {
+        colorTeam: document.getElementById('colorTeamInput').value,
+        studentId: studentId,
+        prefix: document.getElementById('prefix').value,
+        firstName: document.getElementById('firstName').value.trim(),
+        lastName: document.getElementById('lastName').value.trim(),
+        level: levelRadio.value,
+        department: document.getElementById('department').value,
+        year: document.getElementById('yearLevel').value,
+        room: document.getElementById('roomNumber').value
+      };
+
+      setConnectionUI('loading');
+      Swal.fire({
+        title: 'กำลังบันทึกข้อมูล...',
+        text: 'กรุณารอสักครู่ ระบบกำลังส่งข้อมูลไปยัง Google Sheet',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      const onSuccess = (res) => {
+        if (res.success) {
+          setConnectionUI('online', res.spreadsheetUrl);
+          Swal.fire({
+            icon: 'success',
+            title: 'เช็คชื่อสำเร็จ!',
+            html: `
+              <div class="text-sm space-y-1">
+                <p class="font-bold text-base text-red-600">${formData.prefix}${formData.firstName} ${formData.lastName}</p>
+                <p>รหัสนักศึกษา: <b>${formData.studentId}</b></p>
+                <p>สังกัด: <b>${formData.colorTeam}</b></p>
+                <p class="text-xs text-slate-500 mt-2">บันทึกเมื่อ: ${res.timestamp}</p>
+              </div>
+            `,
+            confirmButtonText: 'ตกลง',
+            confirmButtonColor: '#dc2626'
+          }).then(() => {
+            resetFormFields();
+            goHome();
+          });
+        } else {
+          setConnectionUI('online', res.spreadsheetUrl);
+          Swal.fire({
+            icon: 'error',
+            title: 'ไม่สามารถลงทะเบียนได้',
+            text: res.message,
+            confirmButtonColor: '#dc2626'
+          });
+        }
+      };
+
+      const onFailure = () => {
+        setConnectionUI('offline');
+        Swal.fire({
+          icon: 'error',
+          title: 'การเชื่อมต่อขัดข้อง',
+          text: 'ไม่สามารถติดต่อ Google Sheet ได้ กรุณาลองใหม่อีกครั้ง',
+          confirmButtonColor: '#dc2626'
+        });
+      };
+
+      if (isGasEnvironment) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .saveAttendanceData(formData);
+      } else {
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'save', data: formData })
+        })
+          .then(r => r.json())
+          .then(onSuccess)
+          .catch(onFailure);
+      }
+    }
+
+    function openAdminModal() {
+      if (isAdminLoggedIn) {
+        showAdminDashboard();
+        return;
+      }
+
+      Swal.fire({
+        title: 'เข้าสู่ระบบผู้ดูแลระบบ (Admin)',
+        html: `
+          <div class="space-y-3 text-left mt-2">
+            <div>
+              <label class="block text-xs font-bold mb-1">ชื่อผู้ใช้ (Username)</label>
+              <input id="swalAdminUser" type="text" class="swal2-input !m-0 !w-full !text-sm" placeholder="กรอกชื่อผู้ใช้">
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">รหัสผ่าน (Password)</label>
+              <input id="swalAdminPass" type="password" class="swal2-input !m-0 !w-full !text-sm" placeholder="กรอกรหัสผ่าน">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#dc2626',
+        focusConfirm: false,
+        preConfirm: () => {
+          const user = document.getElementById('swalAdminUser').value.trim();
+          const pass = document.getElementById('swalAdminPass').value.trim();
+          if (user === 'admin' && pass === '1234') {
+            return true;
+          } else {
+            Swal.showValidationMessage('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง!');
+            return false;
+          }
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          isAdminLoggedIn = true;
+          document.getElementById('adminBtnText').textContent = 'Dashboard';
+          Swal.fire({
+            icon: 'success',
+            title: 'ยินดีต้อนรับ Admin!',
+            timer: 1200,
+            showConfirmButton: false
+          }).then(() => {
+            showAdminDashboard();
+          });
+        }
+      });
+    }
+
+    function showAdminDashboard() {
+      document.getElementById('colorSelectionView').classList.add('hidden');
+      document.getElementById('registrationFormView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      populateDeptFilter();
+      loadAdminData(false);
+      scrollToTop();
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById('adminBtnText').textContent = 'Admin';
+      goHome();
+      Swal.fire({
+        icon: 'info',
+        title: 'ออกจากระบบผู้ดูแลแล้ว',
+        timer: 1200,
+        showConfirmButton: false
+      });
+    }
+
+    function populateDeptFilter() {
+      const filterDept = document.getElementById('filterDept');
+      const uniqueDepts = Array.from(new Set([...DEPT_PVCH, ...DEPT_PVS]));
+      filterDept.innerHTML = '<option value="" class="text-slate-900">ทุกสาขาวิชา</option>';
+      uniqueDepts.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        opt.className = 'text-slate-900';
+        filterDept.appendChild(opt);
+      });
+    }
+
+    function loadAdminData(showToast = false) {
+      setConnectionUI('loading');
+
+      const onSuccess = (res) => {
+        if (res && res.success) {
+          setConnectionUI('online', res.spreadsheetUrl);
+          allRecords = res.records || [];
+          updateDashboardStats(allRecords);
+          renderCharts(allRecords);
+          applyAdminFilters();
+
+          if (showToast) {
+            Swal.fire({
+              toast: true,
+              position: 'top-end',
+              icon: 'success',
+              title: 'อัปเดตข้อมูลล่าสุดเรียบร้อย',
+              showConfirmButton: false,
+              timer: 1800
+            });
+          }
+        } else {
+          setConnectionUI('offline');
+        }
+      };
+
+      const onFailure = () => {
+        setConnectionUI('offline');
+      };
+
+      if (isGasEnvironment) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .getAllAttendanceData();
+      } else {
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'getAll' })
+        })
+          .then(r => r.json())
+          .then(onSuccess)
+          .catch(onFailure);
+      }
+    }
+
+    function updateDashboardStats(records) {
+      const total = records.length;
+      const present = records.filter(r => r.status === 'มา').length;
+      const absent = records.filter(r => r.status === 'ไม่มา').length;
+      const percent = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statPresent').textContent = present;
+      document.getElementById('statAbsent').textContent = absent;
+      document.getElementById('statPercent').textContent = `${percent}%`;
+    }
+
+    function renderCharts(records) {
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#e2e8f0' : '#1e293b';
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)';
+
+      const colorLabels = ['สีแดง อิอิ', 'สีเหลือง อิอิ', 'สีเขียว อิอิ', 'สีฟ้า อิอิ'];
+      const colorCounts = colorLabels.map(c => records.filter(r => r.colorTeam === c).length);
+
+      if (charts.color) charts.color.destroy();
+      charts.color = new Chart(document.getElementById('colorChart'), {
+        type: 'bar',
+        data: {
+          labels: colorLabels,
+          datasets: [{
+            label: 'จำนวนสมาชิก (คน)',
+            data: colorCounts,
+            backgroundColor: ['#ef4444', '#eab308', '#22c55e', '#0ea5e9'],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, font: { family: 'Kanit' } }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      const presentCount = records.filter(r => r.status === 'มา').length;
+      const absentCount = records.filter(r => r.status === 'ไม่มา').length;
+
+      if (charts.status) charts.status.destroy();
+      charts.status = new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['มา', 'ไม่มา'],
+          datasets: [{
+            data: [presentCount, absentCount],
+            backgroundColor: ['#10b981', '#ef4444'],
+            borderWidth: 2,
+            borderColor: isDark ? '#16161f' : '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: textColor, font: { family: 'Kanit', weight: 'bold' } }
+            }
+          }
+        }
+      });
+
+      const deptMap = {};
+      records.forEach(r => {
+        deptMap[r.department] = (deptMap[r.department] || 0) + 1;
+      });
+      const deptLabels = Object.keys(deptMap);
+      const deptCounts = Object.values(deptMap);
+
+      if (charts.dept) charts.dept.destroy();
+      charts.dept = new Chart(document.getElementById('deptChart'), {
+        type: 'bar',
+        data: {
+          labels: deptLabels.length ? deptLabels : ['ยังไม่มีข้อมูล'],
+          datasets: [{
+            label: 'จำนวน (คน)',
+            data: deptCounts.length ? deptCounts : [0],
+            backgroundColor: '#f43f5e',
+            borderRadius: 8
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { stepSize: 1, color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { family: 'Kanit', size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function applyAdminFilters() {
+      const searchVal = document.getElementById('filterSearch').value.toLowerCase().trim();
+      const deptVal = document.getElementById('filterDept').value;
+      const yearVal = document.getElementById('filterYear').value;
+      const roomVal = document.getElementById('filterRoom').value;
+
+      const filtered = allRecords.filter(item => {
+        const matchSearch = !searchVal ||
+          item.studentId.toLowerCase().includes(searchVal) ||
+          item.firstName.toLowerCase().includes(searchVal) ||
+          item.lastName.toLowerCase().includes(searchVal) ||
+          item.colorTeam.toLowerCase().includes(searchVal);
+
+        const matchDept = !deptVal || item.department === deptVal;
+        const matchYear = !yearVal || String(item.year) === String(yearVal);
+        const matchRoom = !roomVal || String(item.room) === String(roomVal);
+
+        return matchSearch && matchDept && matchYear && matchRoom;
+      });
+
+      renderAttendanceTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('filterSearch').value = '';
+      document.getElementById('filterDept').value = '';
+      document.getElementById('filterYear').value = '';
+      document.getElementById('filterRoom').value = '';
+      applyAdminFilters();
+    }
+
+    function getColorPillBadge(colorTeam) {
+      if (colorTeam.includes('แดง')) {
+        return `<span class="px-3 py-1 rounded-full bg-red-600 text-white font-bold text-xs shadow">🔴 ${colorTeam}</span>`;
+      } else if (colorTeam.includes('เหลือง')) {
+        return `<span class="px-3 py-1 rounded-full bg-yellow-400 text-slate-950 font-bold text-xs shadow">🟡 ${colorTeam}</span>`;
+      } else if (colorTeam.includes('เขียว')) {
+        return `<span class="px-3 py-1 rounded-full bg-emerald-500 text-white font-bold text-xs shadow">🟢 ${colorTeam}</span>`;
+      } else {
+        return `<span class="px-3 py-1 rounded-full bg-sky-500 text-white font-bold text-xs shadow">🔵 ${colorTeam}</span>`;
+      }
+    }
+
+    function renderAttendanceTable(list) {
+      const tbody = document.getElementById('attendanceTableBody');
+      document.getElementById('filteredCountBadge').textContent = `แสดง ${list.length} รายการ`;
+
+      if (list.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-10 text-center opacity-70 font-medium">
+              <i class="fa-regular fa-folder-open text-3xl text-red-400 mb-2 block"></i>
+              ไม่พบข้อมูลรายชื่อนักศึกษาตามเงื่อนไขที่เลือก
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = list.map(row => {
+        const isPresent = row.status === 'มา';
+        const statusCellBg = isPresent
+          ? 'bg-emerald-500/20 border-emerald-500/40'
+          : 'bg-red-600/25 border-red-500/50';
+
+        return `
+          <tr class="hover:bg-red-500/10 transition">
+            <td class="py-3.5 px-4 font-bold tracking-wider">${row.studentId}</td>
+            <td class="py-3.5 px-4">${row.prefix}</td>
+            <td class="py-3.5 px-4 font-semibold">${row.firstName}</td>
+            <td class="py-3.5 px-4 font-semibold">${row.lastName}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-semibold">${row.department}</div>
+              <div class="text-xs opacity-70">${row.level} ปี ${row.year}/${row.room}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${getColorPillBadge(row.colorTeam)}</td>
+            <td class="py-3.5 px-4 text-center">
+              <div class="inline-flex items-center gap-1.5 p-1.5 rounded-2xl border ${statusCellBg}">
+                <button 
+                  onclick="changeStudentStatus('${row.recordId}', 'มา')"
+                  class="px-3 py-1 rounded-xl text-xs font-extrabold transition ${isPresent ? 'bg-emerald-500 text-white shadow-md scale-105' : 'opacity-60 hover:opacity-100 hover:bg-emerald-500/30'}"
+                >
+                  <i class="fa-solid fa-check mr-1"></i> มา
+                </button>
+                <button 
+                  onclick="changeStudentStatus('${row.recordId}', 'ไม่มา')"
+                  class="px-3 py-1 rounded-xl text-xs font-extrabold transition ${!isPresent ? 'bg-red-600 text-white shadow-md scale-105' : 'opacity-60 hover:opacity-100 hover:bg-red-600/30'}"
+                >
+                  <i class="fa-solid fa-xmark mr-1"></i> ไม่มา
+                </button>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-xs opacity-85 whitespace-nowrap">
+              <i class="fa-regular fa-clock text-red-400 mr-1"></i> ${row.timestamp}
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <button 
+                onclick="confirmDeleteRecord('${row.recordId}', '${row.prefix}${row.firstName} ${row.lastName}')"
+                class="p-2 rounded-xl bg-red-600/20 hover:bg-red-600 text-red-400 hover:text-white transition"
+                title="ลบข้อมูล"
+              >
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function changeStudentStatus(recordId, newStatus) {
+      setConnectionUI('loading');
+
+      const onSuccess = (res) => {
+        if (res && res.success) {
+          setConnectionUI('online');
+          const idx = allRecords.findIndex(r => r.recordId === recordId);
+          if (idx !== -1) {
+            allRecords[idx].status = newStatus;
+            allRecords[idx].timestamp = res.timestamp;
+          }
+          updateDashboardStats(allRecords);
+          renderCharts(allRecords);
+          applyAdminFilters();
+
+          Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: `บันทึกสถานะ "${newStatus}" เรียบร้อย`,
+            showConfirmButton: false,
+            timer: 1500
+          });
+        } else {
+          setConnectionUI('offline');
+        }
+      };
+
+      const onFailure = () => setConnectionUI('offline');
+
+      if (isGasEnvironment) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onFailure)
+          .updateAttendanceStatus(recordId, newStatus);
+      } else {
+        fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'updateStatus', recordId: recordId, status: newStatus })
+        })
+          .then(r => r.json())
+          .then(onSuccess)
+          .catch(onFailure);
+      }
+    }
+
+    function confirmDeleteRecord(recordId, fullName) {
+      Swal.fire({
+        title: 'ยืนยันการลบข้อมูล?',
+        text: `คุณต้องการลบรายชื่อ "${fullName}" ออกจากระบบใช่หรือไม่?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc2626',
+        cancelButtonColor: '#475569',
+        confirmButtonText: 'ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          setConnectionUI('loading');
+          const onSuccess = (res) => {
+            if (res && res.success) {
+              setConnectionUI('online');
+              allRecords = allRecords.filter(r => r.recordId !== recordId);
+              updateDashboardStats(allRecords);
+              renderCharts(allRecords);
+              applyAdminFilters();
+              Swal.fire({ icon: 'success', title: 'ลบข้อมูลเรียบร้อย', timer: 1200, showConfirmButton: false });
+            } else {
+              setConnectionUI('offline');
+            }
+          };
+
+          if (isGasEnvironment) {
+            google.script.run.withSuccessHandler(onSuccess).deleteAttendanceRecord(recordId);
+          } else {
+            fetch(APPS_SCRIPT_URL, {
+              method: 'POST',
+              body: JSON.stringify({ action: 'delete', recordId: recordId })
+            }).then(r => r.json()).then(onSuccess);
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
